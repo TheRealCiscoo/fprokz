@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"net"
@@ -47,21 +48,26 @@ func echo(lconn net.Conn, proxyConfig *ProxyConfig) {
 }
 
 func getConfigParams(params []string) (ProxyConfig, error) {
+	
+	if slices.Contains(params, "-h") || slices.Contains(params, "--help") {
+		fmt.Printf("\nMenu options:\n-lh\t\tCurrent host IP where the proxy it's been executed. (Ex: 0.0.0.0)\n-lp\t\tListen port where the proxy is waiting for connections. (Ex: 8080)\n-rh\t\tRemote hos IP where the proxy will redirect the trafic. (Ex: 10.10.10.10)\n-rp\t\tPort in the remote host where the data will be redirected. (Ex: 443)\n\n--help\t-h\tDisplay this menu options.\n\nTool developed by https://github.com/TheRealCiscoo\n")
+		return ProxyConfig{}, errors.New("HELP_MENU_INVOKED")
+	}
 
 	if !slices.Contains(params, "-lh") {
-		return ProxyConfig{}, errors.New("Listener host (-lh) is missing")
+		return ProxyConfig{}, errors.New("Listener host (-lh) is missing\n\nUse --help or -h to see the tool menu options")
 	}
 
 	if !slices.Contains(params, "-lp") {
-		return ProxyConfig{}, errors.New("Listener port (-lp) is missing")
+		return ProxyConfig{}, errors.New("Listener port (-lp) is missing\n\nUse --help or -h to see the tool menu options")
 	}
 
 	if !slices.Contains(params, "-rh") {
-		return ProxyConfig{}, errors.New("Remote host (-rh) is missing")
+		return ProxyConfig{}, errors.New("Remote host (-rh) is missing\n\nUse --help or -h to see the tool menu options")
 	}
 
 	if !slices.Contains(params, "-rp") {
-		return ProxyConfig{}, errors.New("Remote port (-rp) is missing")
+		return ProxyConfig{}, errors.New("Remote port (-rp) is missing\n\nUse --help or -h to see the tool menu options")
 	}
 
 	if len(params) <= slices.Index(params, "lh")+1 {
@@ -113,7 +119,12 @@ func main() {
 
 	proxyConfig, err := getConfigParams(os.Args)
 	if err != nil {
-		panic(err)
+		fmt.Println()
+		if err.Error() == "HELP_MENU_INVOKED" {
+			return
+		} else {
+			panic(err)
+		}
 	}
 
 	listenAddr := proxyConfig.lhost + ":" + strconv.Itoa(proxyConfig.lport)
